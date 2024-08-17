@@ -1,4 +1,4 @@
-# SequenceForge-Lite Usage Guide
+# Usage Guide
 
 ## Installation
 
