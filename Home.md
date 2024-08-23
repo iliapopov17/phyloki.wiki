@@ -1,9 +1,9 @@
-# DSTU Usage Guide
+# Phyloki Usage Guide
 
 ## Installation
 
 ```bash
-git clone git@github.com:iliapopov17/dstu.git && cd dstu
+git clone git@github.com:iliapopov17/phyloki.git && cd phyloki
 ```
 
 ```bash
@@ -15,10 +15,10 @@ pip install -r requirements.txt
 **_Input_**
 
 ```python
-from DSTU import *
+from phyloki import *
 ```
 
-To use DSTU user must have `accession numbers.txt` file. It must look like this:
+To use Phyloki user must have `accession numbers.txt` file. It must look like this:
 
 **_Input_**
 
