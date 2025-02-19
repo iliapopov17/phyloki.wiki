@@ -3,27 +3,17 @@
 ## Installation
 
 ```bash
-git clone git@github.com:iliapopov17/phyloki.git && cd phyloki
+pip install phyloki
 ```
 
-```bash
-pip install -r requirements.txt
-```
-
-## Import module
-
-**_Input_**
-
-```python
-from phyloki import *
-```
+## Usage
 
 To use Phyloki user must have `accession numbers.txt` file. It must look like this:
 
 **_Input_**
 
 ```
-! head -5 demo_data/accession_numbers.txt
+! head -5 accession_numbers.txt
 ```
 
 **_Output_**
@@ -36,16 +26,34 @@ NC_038939
 NC_038529
 ```
 
-## Example of using the `get_sequences` function
+## Example of using the `get_sequences` module
 
 **_Input_**
 
-1. email
-2. input txt file with the list of accession numbers
-3. output file
+```bash
+! Phyloki --get_sequences -h
+```
 
-```python
-get_sequences('iljapopov17@gmail.com', 'demo_data/accession_numbers.txt', 'genbank_sequences')
+**_Output_**
+
+```
+usage: get_seqs.py [-h] -email EMAIL -i INPUT -o OUTPUT
+
+Fetch nucleotide sequences from NCBI and save them as FASTA files.
+
+options:
+  -h, --help            show this help message and exit
+  -email, --email EMAIL
+                        User email (required for NCBI API requests)
+  -i, --input INPUT     Path to TXT file containing accession numbers (one per
+                        line)
+  -o, --output OUTPUT   Directory to save downloaded FASTA files
+```
+
+**_Input_**
+
+```bash
+! Phyloki --get_sequences -email ivpopov@donstu.ru -i accession_numbers.txt -o sample_seq_directory
 ```
 
 **_Output_**
@@ -95,8 +103,14 @@ All downloads completed.
 
 ## What's next? Tree construction.
 
-Below used tree is based on demonstrational data. Tree construction is made in `tree_construction.ipynb` notebook.<br>
-The most important file is `demo_data/tree_ufb.treefile`. Upload it to iTOL for visualization.
+For demo purpose I use the data from:
+
+```
+Barbosa dos Santos, M., Koide Albuquerque, N., Patroca da Silva, S. et al. A novel hantavirus identified in bats (Carollia perspicillata) in Brazil. Sci Rep 14, 6346 (2024). https://doi.org/10.1038/s41598-024-56808-6
+```
+
+The tree is precomputed and stored in `demo_data/` directory.<br>
+Upload `demo_data/tree_ufb.treefile` to iTOL for visualization.
 
 <img src="https://github.com/user-attachments/assets/7aff4dd3-5e44-4a80-a3d7-1937086b6b4a" width="75%">
 
@@ -113,29 +127,46 @@ There is no:<br>
 
 It is worth mentioning that the trees are literally identical. (Bootstrap values are even better in my variant).
 
-## Example of returning organisms names to the tree with `get_organisms` function
-
-**_Input_**
-
-1. email
-2. input txt file with the list of accession numbers
-3. output file
+## Example of returning organisms names to the tree with `get_organisms` module
 
 ```python
-get_organisms('iljapopov17@gmail.com', 'demo_data/accession_numbers.txt', 'demo_data/accession_organism.txt')
+! Phyloki --get_organisms -h
 ```
 
 **_Output_**
 
 ```
-The request has been fulfilled.
-File saved to demo_data/accession_organism.txt
+usage: get_organisms.py [-h] -email EMAIL -i INPUT -o OUTPUT
+
+Fetch organism names and accession versions from NCBI.
+
+options:
+  -h, --help            show this help message and exit
+  -email, --email EMAIL
+                        User email (required for NCBI API requests)
+  -i, --input INPUT     Path to TXT file containing accession numbers (one per
+                        line)
+  -o, --output OUTPUT   File path to save organism names and accession
+                        versions
+```
+
+**_Input_**
+
+```python
+! Phyloki --get_organisms -email ivpopov@donstu.ru -i sample_accession_numbers.txt -o accession_organism.txt
+```
+
+**_Output_**
+
+```
+Metadata retrieval complete.
+File saved to accession_organism.txt
 ```
 
 **_Input_**
 
 ```
-! head -5 demo_data/accession_organism.txt
+! head -5 accession_organism.txt
 ```
 
 **_Output_**
@@ -148,27 +179,48 @@ NC_038939.1 Orthohantavirus prospectense
 NC_038529.1 Eothenomys miletus hantavirus LX309
 ```
 
+Now let's update the tree!
+
 **_Input_**
 
-1. input txt file with the list of accession numbers and organisms names
-2. input tree file
-3. output modified tree
+```python
+! Phyloki --update_tree -h
+```
+
+**_Output_**
+
+```
+usage: update_tree.py [-h] -annotation ANNOTATION -tree TREE
+                      -upd_tree UPD_TREE
+
+Update a tree file with annotated organism names based on accession numbers.
+
+options:
+  -h, --help            show this help message and exit
+  -annotation ANNOTATION
+                        Path to the text file containing accession numbers and
+                        organism names.
+  -tree TREE            Path to the tree file that needs to be updated.
+  -upd_tree UPD_TREE    Path to save the updated tree file.
+```
+
+**_Input_**
 
 ```python
-update_tree('demo_data/accession_organism.txt', 'demo_data/tree_ufb.treefile', 'demo_data/modified_tree.treefile')
+! Phyloki --update_tree -annotation accession_organism.txt -tree sample_tree.treefile -upd_tree annotated_tree.treefile
 ```
 
 **_Output_**
 
 ```
 The request has been fulfilled.
-File saved to demo_data/accession_organism.txt
+File saved to annotated_tree.treefile
 ```
 
 **_Input_**
 
 ```
-! head demo_data/tree_ufb.treefile
+! head tree_ufb.treefile
 ```
 
 **_Output_**
@@ -182,7 +234,7 @@ Usual treefile contains only accession numbers. They cannot say anything.
 **_Input_**
 
 ```
-! head demo_data/modified_tree.treefile
+! head annotated_tree.treefile
 ```
 
 **_Output_**
@@ -193,29 +245,46 @@ Usual treefile contains only accession numbers. They cannot say anything.
 
 Modified treefile contains accession numbers and organisms names. It makes more sense.
 
-## Example of fetching hosts info with `get_hosts` function
+## Example of fetching hosts info with `get_hosts` module
 
 **_Input_**
 
-1. email
-2. input txt file with the list of accession numbers
-3. output file
+```python
+! Phyloki --get_hosts -h
+```
+
+**_Output_**
+
+```
+usage: get_hosts.py [-h] -email EMAIL -i INPUT -o OUTPUT
+
+Retrieve host information for a list of accession numbers.
+
+options:
+  -h, --help            show this help message and exit
+  -email, --email EMAIL
+                        User email (required for NCBI API requests)
+  -i, --input INPUT     TXT file with the list of accession numbers
+  -o, --output OUTPUT   Output file to save host information
+```
+
+**_Input_**
 
 ```python
-get_hosts('iljapopov17@gmail.com', 'demo_data/accession_numbers.txt', 'demo_data/accession_host.txt')
+! Phyloki --get_hosts -email ivpopov@donstu.ru -i sample_accession_numbers.txt -o accession_host.txt
 ```
 
 **_Output_**
 
 ```
 The request has been fulfilled.
-File saved to demo_data/accession_host.txt
+File saved to accession_host.txt
 ```
 
 **_Input_**
 
 ```
-! head -5 demo_data/accession_host.txt
+! head -5 accession_host.txt
 ```
 
 **_Output_**
@@ -230,18 +299,37 @@ NC_038529.1 Eothenomys miletus
 
 **_Input_**
 
-1. email
-2. input txt file with the list of accession numbers and hosts
-3. output file
+```python
+! Phyloki --get_hosts_order -h
+```
+
+**_Output_**
+
+```
+usage: get_hosts_order.py [-h] -email EMAIL -i INPUT -o OUTPUT
+
+Fetch taxonomic orders for host organisms based on accession numbers.
+
+options:
+  -h, --help            show this help message and exit
+  -email, --email EMAIL
+                        User email (required for NCBI API requests)
+  -i, --input INPUT     TXT file containing accession numbers and host species
+  -o, --output OUTPUT   Output file to save accession numbers with their
+                        hosts' taxonomic orders
+```
+
+**_Input_**
 
 ```python
-get_hosts_orders('iljapopov17@gmail.com', 'demo_data/accession_host.txt', 'demo_data/accession_order.txt')
+! Phyloki --get_hosts_order -email ivpopov@donstu.ru -i accession_host.txt -o accession_hosts_order.txt
 ```
 
 **_Output_**
 
 ```
 The request has been fulfilled.
+File saved to accession_hosts_order.txt
 Please do not forget to edit the file manually.
 The query to NCBI database from this function is pretty difficult.
 Sometimes this function prints:
@@ -265,12 +353,18 @@ NC_038939.1	Rodentia
 NC_038529.1	Rodentia
 ```
 
-## Example of preparing info for iTOL
+## **API**: Example of preparing info for iTOL
 
 **_Input_**
 
 ```python
-unique_orders = get_unique_orders("demo_data/accession_order.txt")
+from phyloki import dataset4itol as d4i
+```
+
+**_Input_**
+
+```python
+unique_orders = d4i.get_unique_orders("accession_order.txt")
 print(unique_orders)
 ```
 
@@ -283,11 +377,19 @@ print(unique_orders)
 **_Input_**
 
 ```python
-color_map = set_color_map("demo_data/accession_order.txt")
+color_map = d4i.set_color_map("accession_order.txt")
 print(color_map)
 ```
 
 Interactive window will open and will ask to set HEX codes for each unique order
+Alternatively, user can set `color_map` manually
+
+**_Input_**
+
+```python
+color_map = {'Chiroptera': '#32cd32', 'Eulipotyphla': '#ffd700', 'Rodentia': '#1e90ff', 'ND': '#FFFFFF', 'Primates': '#8a2be2'}
+print(color_map)
+```
 
 **_Output_**
 
@@ -295,7 +397,7 @@ Interactive window will open and will ask to set HEX codes for each unique order
 {'Rodentia': '#0ca20c', 'ND': '#ffffff', 'Eulipotyphla': '#0078ff', 'Chiroptera': '#000000', 'Squamata': '#ffa500'}
 ```
 
-## Example of creating annotation dataset for iTOL
+## **API**: Example of creating annotation dataset for iTOL
 
 ### Using the manually adjusted color map
 
@@ -307,7 +409,7 @@ Interactive window will open and will ask to set HEX codes for each unique order
 4. manually created color map
 
 ```python
-get_itol_dataset("demo_data/accession_organism.txt", "demo_data/accession_order.txt", "demo_data/dataset_for_iTOL.txt", color_map)
+d4i.get_itol_dataset("accession_organism.txt", "accession_order.txt", "dataset_for_iTOL.txt", color_map)
 ```
 
 **_Output_**
@@ -320,7 +422,7 @@ The request has been fulfilled.
 **_Input_**
 
 ```
-! head -5 demo_data/dataset_for_iTOL.txt
+! head -5 dataset_for_iTOL.txt
 ```
 
 **_Output_**
@@ -336,20 +438,20 @@ NC_034519.1 Orthohantavirus khabarovskense	#0ca20c	Rodentia
 ### Next steps
 
 1. Visit iTOL
-2. Upload `demo_data/modified_tree.treefile` file as the tree
-3. Upload `demo_data/dataset_for_iTOL.txt` as the annotation dataset
+2. Upload `annotated_tree.treefile` file as the tree
+3. Upload `dataset_for_iTOL.txt` as the annotation dataset
 
 <img src="https://github.com/user-attachments/assets/db79b576-19c0-460e-9e70-6fbac9bb7d22" width="75%">
 
 _Fig 3. Second tree. With annotation info containing organisms names and manually adjusted colors indicating hosts taxonomic order_
 
-This is the best tree easily made with DSTU software
+This is the best tree easily made with `Phyloki` software
 
 Let's take a look at the original tree again
 
 <img src="https://github.com/user-attachments/assets/7aff4dd3-5e44-4a80-a3d7-1937086b6b4a" width="75%">
 
-It can be seen that in original version authors did annotation manually and they made some mistakes in hosts annotation. DSTU software did not make this mistakes.
+It can be seen that in original version authors did annotation manually and they made some mistakes in hosts annotation. `Phyloki` software did not make this mistakes.
 
 ### Using randomly generated color map
 
@@ -360,7 +462,7 @@ It can be seen that in original version authors did annotation manually and they
 3. output file
 
 ```python
-get_itol_dataset("demo_data/accession_organism.txt", "demo_data/accession_order.txt", "demo_data/dataset_for_iTOL_2.txt")
+d4i.get_itol_dataset("accession_organism.txt", "demo_data/accession_order.txt", "demo_data/dataset_for_iTOL_2.txt")
 ```
 
 **_Output_**
@@ -389,8 +491,8 @@ NC_034519.1 Orthohantavirus khabarovskense	#e31342	Rodentia
 ### Next steps
 
 1. Visit iTOL
-2. Upload `demo_data/modified_tree.treefile` file as the tree
-3. Upload `demo_data/dataset_for_iTOL_2.txt` as the annotation dataset
+2. Upload `annotated_tree.treefile` file as the tree
+3. Upload `dataset_for_iTOL_2.txt` as the annotation dataset
 
 <img src="https://github.com/user-attachments/assets/679af367-20f2-4e0f-95f3-95116e6578e4" width="75%">
 
