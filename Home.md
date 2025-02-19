@@ -8,7 +8,40 @@ pip install phyloki
 
 ## Usage
 
-To use Phyloki user must have `accession numbers.txt` file. It must look like this:
+**_Input_**
+
+```
+! Phyloki -h
+```
+
+**_Output_**
+
+```
+usage: Phyloki [--get_sequences] [--fetch_metadata] [--get_organisms]
+               [--update_tree] [--get_hosts] [--get_hosts_order] [-V]
+
+Phyloki: metadata fetcher for microbial phylogenetics.
+
+options:
+  --get_sequences    Run the module that retrieves nucleotide sequences from a
+                     list of accession numbers.
+  --fetch_metadata   Run the module to fetch metadata associated with
+                     accession numbers.
+  --get_organisms    Run the module that fetches organism names by their
+                     corresponding accession versions.
+  --update_tree      Run the module that updates a phylogenetic tree by
+                     replacing accession numbers with accession numbers +
+                     organism names.
+  --get_hosts        Run the module that retrieves host information for given
+                     accession numbers.
+  --get_hosts_order  Run the module that fetches the taxonomic order for host
+                     organisms.
+  -V, --version      Display the version of Phyloki and exit.
+```
+
+`Phyloki` consists of 6 modules. Let's break down them!
+
+To use `Phyloki` user must have `accession numbers.txt` file. It must look like this:
 
 **_Input_**
 
@@ -126,6 +159,75 @@ There is no:<br>
 2. The tree demonstrates phylogenetic relationships between different viruses. But there is no information about host organisms of that viruses.
 
 It is worth mentioning that the trees are literally identical. (Bootstrap values are even better in my variant).
+
+# Bifurcation point
+
+At this point user stands in bifurcation point: user can fetch all metadata from NCBI GenBank and use it for annotating in `ggtree`
+Or user can create dataset for using it in `iTOL`
+First, the guide for fetching metadata will be provided
+
+## Example of downloading all the metadata from NCBI GenBank with `fetch_metadata ` module
+
+```python
+Phyloki --fetch_metadata -h
+```
+
+**_Output_**
+
+```
+usage: fetch_metadata.py [-h] -email EMAIL -i INPUT -o OUTPUT
+
+Fetch metadata for nucleotide sequences from NCBI.
+
+options:
+  -h, --help            show this help message and exit
+  -email, --email EMAIL
+                        User email (required for NCBI API requests)
+  -i, --input INPUT     Path to TXT file containing accession numbers (one per
+                        line)
+  -o, --output OUTPUT   Path to output file (.tsv) to save retrieved metadata
+```
+
+**_Input_**
+
+```bash
+! Phyloki --fetch_metadata -email ivpopov@donstu.ru -i accession_numbers.txt -o sample_metadata.tsv
+```
+
+**_Output_**
+
+```
+Metadata retrieval complete.
+File saved to sample_metadata.tsv
+```
+
+**_Input_**
+
+```python
+import pandas as pd
+df = pd.read_csv('sample_metadata.tsv', sep='\t')
+df.head(5)
+```
+
+**_Output_**
+
+```
+	AN	AN_OrganismName	Country	Year	Host
+0	NC_034519.1	NC_034519.1 Orthohantavirus khabarovskense	China	2011	Microtus maximowiczii
+1	NC_055636.1	NC_055636.1 Orthohantavirus tatenalense	United Kingdom	2014	Microtus agrestis
+2	NC_005225.1	NC_005225.1 Orthohantavirus puumalaense	ND	ND	ND
+3	NC_038939.1	NC_038939.1 Orthohantavirus prospectense	USA	ND	Microtus pennsylvanicus
+4	NC_038529.1	NC_038529.1 Eothenomys miletus hantavirus LX309	China	2009	Eothenomys miletus
+```
+
+This is a table separated values:
+1. Accession number
+2. Accession number & organism name
+3. Country (/geo_loc_name) where organism was isolated
+4. Year when organism was isolated
+5. Host from whom organism was isolated
+
+User can use this metadata to annotate tree in `ggtree`
 
 ## Example of returning organisms names to the tree with `get_organisms` module
 
